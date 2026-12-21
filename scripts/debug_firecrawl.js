@@ -11,7 +11,7 @@ async function testFirecrawl() {
     console.log(`Target: ${TARGET_URL}`);
 
     try {
-        const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
+        const response = await fetch('https://api.firecrawl.dev/v2/scrape', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

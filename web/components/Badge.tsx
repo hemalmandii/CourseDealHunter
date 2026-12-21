@@ -1,7 +1,5 @@
 'use client';
 
-import styles from './Badge.module.css';
-
 interface BadgeProps {
     type: 'Verified Free' | 'Likely Expired' | 'Unverified' | string;
 }
@@ -18,6 +16,7 @@ export function Badge({ type }: BadgeProps) {
     const getIcon = () => {
         switch (type) {
             case 'Verified Free': return '✓';
+            case 'New': return '✦';
             case 'Likely Expired': return '✕';
             default: return '?';
         }

@@ -1,5 +1,3 @@
-import { supabase } from './supabase';
-
 const API_BASE_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1`;
 const REST_BASE_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1`;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -9,21 +7,6 @@ const headers = {
     'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
     'apikey': SUPABASE_ANON_KEY,
 };
-
-export async function fetchDeals(offset = 0, limit = 10, deviceId?: string) {
-    try {
-        const { data, error } = await supabase.rpc('get_home_feed', {
-            p_limit: limit,
-            p_offset: offset,
-            p_device_id: deviceId,
-        });
-        if (error) throw error;
-        return data || [];
-    } catch (e) {
-        console.error('Fetch Deals RPC Error:', e);
-        return [];
-    }
-}
 
 export async function fetchDeal(id: string, deviceId?: string) {
     try {
@@ -54,21 +37,6 @@ export async function submitVote(dealId: string, deviceId: string, vote: 'free' 
     } catch (e) {
         console.error(e);
         throw e;
-    }
-}
-
-export async function searchDeals(query: string) {
-    try {
-        const response = await fetch(`${REST_BASE_URL}/rpc/search_deals`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ query }),
-        });
-        if (!response.ok) throw new Error('Search failed: ' + response.status);
-        return await response.json();
-    } catch (e) {
-        console.error('Search Error:', e);
-        return [];
     }
 }
 

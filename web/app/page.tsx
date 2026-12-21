@@ -1,28 +1,18 @@
-'use client';
-
-export const dynamic = 'force-dynamic';
-
-import { useState, useEffect } from 'react';
-import { fetchDeals } from '@/lib/api';
-import { getDeviceId } from '@/lib/device';
-import { CourseCard } from '@/components/CourseCard';
-import { Search, Zap, Users, BookOpen, Smartphone, ArrowRight, TrendingUp, Shield, Star } from 'lucide-react';
+import { getCatalog } from '@/lib/catalog';
+import { CourseGrid, FeedMessage } from '@/components/CourseGrid';
+import { PhoneCarousel } from './PhoneCarousel';
+import { Search, Zap, BookOpen, Smartphone, ArrowRight, TrendingUp, Shield, Star } from 'lucide-react';
 import Link from 'next/link';
 import styles from './page.module.css';
 
-export default function HomePage() {
-  const [deals, setDeals] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+export const dynamic = 'force-dynamic';
 
-  useEffect(() => {
-    const load = async () => {
-      const deviceId = getDeviceId();
-      const data = await fetchDeals(0, 6, deviceId);
-      setDeals(data);
-      setLoading(false);
-    };
-    load();
-  }, []);
+export default async function HomePage() {
+  const courses = await getCatalog();
+  const latest = courses?.length ? new Date(Math.max(...courses.map(row => Date.parse(row.last_seen_at)))) : null;
+  const checked = latest?.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+  });
 
   return (
     <div className={styles.page}>
@@ -31,7 +21,7 @@ export default function HomePage() {
         <div className={styles.heroInner}>
           <div className={styles.heroBadge}>
             <Zap size={14} />
-            <span>Updated daily with fresh deals</span>
+            <span>{checked ? 'Last updated ' + checked + ' IST' : 'Free course finder'}</span>
           </div>
           <h1 className={styles.heroTitle}>
             Discover <span className={styles.heroHighlight}>Free Udemy</span> Courses
@@ -59,20 +49,14 @@ export default function HomePage() {
           <div className={styles.heroStats}>
             <div className={styles.heroStat}>
               <BookOpen size={20} />
-              <span className={styles.heroStatValue}>148+</span>
-              <span className={styles.heroStatLabel}>Free Courses</span>
-            </div>
-            <div className={styles.heroStatDivider} />
-            <div className={styles.heroStat}>
-              <Users size={20} />
-              <span className={styles.heroStatValue}>100+</span>
-              <span className={styles.heroStatLabel}>Community Votes</span>
+              <span className={styles.heroStatValue}>{courses?.length ?? '—'}</span>
+              <span className={styles.heroStatLabel}>Active Offers</span>
             </div>
             <div className={styles.heroStatDivider} />
             <div className={styles.heroStat}>
               <TrendingUp size={20} />
-              <span className={styles.heroStatValue}>Daily</span>
-              <span className={styles.heroStatLabel}>New Deals</span>
+              <span className={styles.heroStatValue}>{courses?.filter(row => row.badge === 'New').length ?? '—'}</span>
+              <span className={styles.heroStatLabel}>Added in 24 hours</span>
             </div>
           </div>
         </div>
@@ -87,36 +71,13 @@ export default function HomePage() {
       <section className={styles.section}>
         <div className="container">
           <div className={styles.sectionHeader}>
-            <h2>Today&apos;s Free Courses</h2>
+            <h2>Latest Free Courses</h2>
             <Link href="/explore" className={styles.viewAll}>
               View All <ArrowRight size={16} />
             </Link>
           </div>
 
-          {loading ? (
-            <div className="grid-deals">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className={styles.skeletonCard}>
-                  <div className={`skeleton ${styles.skeletonImg}`} />
-                  <div className={styles.skeletonContent}>
-                    <div className={`skeleton ${styles.skeletonTitle}`} />
-                    <div className={`skeleton ${styles.skeletonMeta}`} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid-deals">
-              {deals.map((deal, index) => (
-                <CourseCard
-                  key={deal.id}
-                  deal={deal}
-                  initialIsSaved={deal.is_saved}
-                  index={index}
-                />
-              ))}
-            </div>
-          )}
+          {courses?.length ? <CourseGrid courses={courses.slice(0, 6)} /> : <FeedMessage failed={!courses} />}
         </div>
       </section>
 
@@ -129,7 +90,7 @@ export default function HomePage() {
               <div className={styles.stepNumber}>1</div>
               <Search size={32} className={styles.stepIcon} />
               <h3>We Find Deals</h3>
-              <p>Our scraper scans aggregator sites daily for free Udemy course promotions.</p>
+              <p>We check for new Udemy coupons every six hours. Confirm the price is zero before enrolling.</p>
             </div>
             <div className={`card ${styles.stepCard}`}>
               <div className={styles.stepNumber}>2</div>
@@ -164,16 +125,7 @@ export default function HomePage() {
                 Download on Play Store
               </a>
             </div>
-            <div className={styles.appCtaVisual}>
-              <div className={styles.phoneMockup}>
-                <div className={styles.phoneScreen}>
-                  <div className={styles.phoneBar} />
-                  <div className={styles.phoneCard} />
-                  <div className={styles.phoneCard} />
-                  <div className={styles.phoneCard} />
-                </div>
-              </div>
-            </div>
+            <PhoneCarousel />
           </div>
         </div>
       </section>

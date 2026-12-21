@@ -18,7 +18,7 @@ export default function SavedPage() {
         loadSaved();
     }, []);
 
-    const loadSaved = async () => {
+    async function loadSaved() {
         setLoading(true);
         const deviceId = getDeviceId();
         const data = await fetchSavedDeals(deviceId);

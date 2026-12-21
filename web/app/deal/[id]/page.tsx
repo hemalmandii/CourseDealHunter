@@ -37,7 +37,7 @@ export default function DealDetailPage() {
         if (id) loadDeal();
     }, [id]);
 
-    const loadDeal = async () => {
+    async function loadDeal() {
         setLoading(true);
         try {
             const deviceId = getDeviceId();

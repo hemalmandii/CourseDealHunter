@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Heart, Smartphone } from 'lucide-react';
+import { CATEGORIES } from '@/lib/categories';
 import styles from './Footer.module.css';
 
 export function Footer() {
@@ -21,9 +22,19 @@ export function Footer() {
                     <div className={styles.links}>
                         <h4 className={styles.linksTitle}>Quick Links</h4>
                         <Link href="/">Home</Link>
+                        <Link href="/today">New Today</Link>
                         <Link href="/explore">Explore</Link>
                         <Link href="/saved">Saved Deals</Link>
                         <Link href="/profile">My Profile</Link>
+                    </div>
+
+                    <div className={styles.links}>
+                        <h4 className={styles.linksTitle}>Topics</h4>
+                        {CATEGORIES.map(category => (
+                            <Link key={category.slug} href={`/category/${category.slug}`}>
+                                {category.name}
+                            </Link>
+                        ))}
                     </div>
 
                     <div className={styles.links}>

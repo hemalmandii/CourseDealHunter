@@ -1,11 +1,17 @@
+import type { Metadata } from 'next';
 import { getCatalog } from '@/lib/catalog';
 import { CourseGrid, FeedMessage } from '@/components/CourseGrid';
+import { TopicNav } from '@/components/TopicNav';
 import { PhoneCarousel } from './PhoneCarousel';
 import { Search, Zap, BookOpen, Smartphone, ArrowRight, TrendingUp, Shield, Star } from 'lucide-react';
 import Link from 'next/link';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 export default async function HomePage() {
   const courses = await getCatalog();
@@ -72,12 +78,27 @@ export default async function HomePage() {
         <div className="container">
           <div className={styles.sectionHeader}>
             <h2>Latest Free Courses</h2>
-            <Link href="/explore" className={styles.viewAll}>
-              View All <ArrowRight size={16} />
-            </Link>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+              <Link href="/today" className={styles.viewAll}>
+                New today <ArrowRight size={16} />
+              </Link>
+              <Link href="/explore" className={styles.viewAll}>
+                View All <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
 
           {courses?.length ? <CourseGrid courses={courses.slice(0, 6)} /> : <FeedMessage failed={!courses} />}
+        </div>
+      </section>
+
+      {/* Browse by topic */}
+      <section className={styles.section}>
+        <div className="container">
+          <div className={styles.sectionHeader}>
+            <h2>Browse Free Courses by Topic</h2>
+          </div>
+          <TopicNav />
         </div>
       </section>
 

@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, Heart, User, Menu, X, Smartphone } from 'lucide-react';
+import { Home, Search, Heart, User, Menu, X, Smartphone, Zap } from 'lucide-react';
 import styles from './Header.module.css';
 
 const NAV_ITEMS = [
     { href: '/', label: 'Home', icon: Home },
     { href: '/explore', label: 'Explore', icon: Search },
+    { href: '/today', label: 'Today', icon: Zap },
     { href: '/saved', label: 'Saved', icon: Heart },
     { href: '/profile', label: 'Profile', icon: User },
 ];

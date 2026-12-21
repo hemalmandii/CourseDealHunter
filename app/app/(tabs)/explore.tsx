@@ -1,62 +1,43 @@
-import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TextInput, FlatList, ActivityIndicator, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, TextInput, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { CustomHeader } from '../../src/components/CustomHeader';
 import { CourseCard } from '../../src/components/CourseCard';
 import { searchDeals, fetchSavedDeals } from '../../src/services/api';
 import { getDeviceId } from '../../src/utils/storage';
 import { Ionicons } from '@expo/vector-icons';
-import { debounce } from 'lodash';
-
-// Basic debounce since we don't have lodash installed yet, let's implement simple one or install lodash
-// Actually, let's just search on submit or use manual timeout for AAA feel
-const useDebounce = (callback: any, delay: number) => {
-    const [timer, setTimer] = useState<any>(null);
-    return (...args: any[]) => {
-        if (timer) clearTimeout(timer);
-        setTimer(setTimeout(() => callback(...args), delay));
-    };
-};
 
 export default function ExploreScreen() {
-    const [query, setQuery] = useState('');
+    const [query, handleChange] = useState('');
     const [results, setResults] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
-    const [searched, setSearched] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [retry, setRetry] = useState(0);
+    const text = query.trim();
+    const searched = Boolean(text);
 
-    const performSearch = async (text: string) => {
-        if (!text.trim()) {
-            setResults([]);
-            return;
-        }
-        setLoading(true);
-        setSearched(true);
-        try {
-            const deviceId = await getDeviceId();
-            const [data, savedDeals] = await Promise.all([
-                searchDeals(text),
-                fetchSavedDeals(deviceId)
-            ]);
-
-            const savedIds = new Set(savedDeals.map((d: any) => d.id));
-            const enhanced = (data || []).map((d: any) => ({
-                ...d,
-                is_saved: savedIds.has(d.id)
-            }));
-
-            setResults(enhanced);
-        } catch (e) {
-            console.error(e);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const debouncedSearch = useCallback(useDebounce(performSearch, 500), []);
-
-    const handleChange = (text: string) => {
-        setQuery(text);
-        debouncedSearch(text);
-    };
+    useEffect(() => {
+        setFailed(false);
+        setResults([]);
+        setLoading(Boolean(text));
+        if (!text) return;
+        let active = true;
+        const timer = setTimeout(async () => {
+            try {
+                const deviceId = await getDeviceId();
+                const [data, savedDeals] = await Promise.all([searchDeals(text), fetchSavedDeals(deviceId)]);
+                const savedIds = new Set(savedDeals.map((d: { id: string }) => d.id));
+                if (active) setResults(data.map((d: { id: string }) => ({ ...d, is_saved: savedIds.has(d.id) })));
+            } catch {
+                if (active) setFailed(true);
+            } finally {
+                if (active) setLoading(false);
+            }
+        }, 350);
+        return () => {
+            active = false;
+            clearTimeout(timer);
+        };
+    }, [text, retry]);
 
     const categories = ['Python', 'React', 'Java', 'Design', 'Marketing', 'Business'];
 
@@ -112,7 +93,11 @@ export default function ExploreScreen() {
                     )}
                     contentContainerStyle={{ paddingBottom: 20 }}
                     ListEmptyComponent={
-                        searched ? (
+                        failed ? (
+                            <TouchableOpacity onPress={() => setRetry(value => value + 1)} accessibilityRole="button">
+                                <Text style={styles.empty}>Search failed. Tap to retry.</Text>
+                            </TouchableOpacity>
+                        ) : searched ? (
                             <Text style={styles.empty}>No results found for "{query}"</Text>
                         ) : null
                     }

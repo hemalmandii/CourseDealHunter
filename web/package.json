@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prebuild": "node scripts/restore-screens.mjs",
+    "predev": "node scripts/restore-screens.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.95.3",

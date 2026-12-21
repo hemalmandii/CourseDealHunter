@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Heart, Smartphone } from 'lucide-react';
 import styles from './Footer.module.css';
 
@@ -19,10 +20,10 @@ export function Footer() {
 
                     <div className={styles.links}>
                         <h4 className={styles.linksTitle}>Quick Links</h4>
-                        <a href="/">Home</a>
-                        <a href="/explore">Explore</a>
-                        <a href="/saved">Saved Deals</a>
-                        <a href="/profile">My Profile</a>
+                        <Link href="/">Home</Link>
+                        <Link href="/explore">Explore</Link>
+                        <Link href="/saved">Saved Deals</Link>
+                        <Link href="/profile">My Profile</Link>
                     </div>
 
                     <div className={styles.links}>

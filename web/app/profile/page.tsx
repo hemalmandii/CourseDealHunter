@@ -19,7 +19,7 @@ export default function ProfilePage() {
         loadStats();
     }, []);
 
-    const loadStats = async () => {
+    async function loadStats() {
         setLoading(true);
         const deviceId = getDeviceId();
         const data = await getUserStats(deviceId);

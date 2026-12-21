@@ -1,40 +1,35 @@
 name: Scrape Courses
-
 on:
   schedule:
-    # Run every 6 hours at minute 0
-    - cron: '0 */6 * * *'
-  workflow_dispatch: # Allow manual trigger from GitHub UI
+    # Supabase runs every six hours. Verify the import after the hour.
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'supabase/functions/scrape-coursesity/**'
+      - 'scripts/check-feed.mjs'
+      - '.github/workflows/scrape-courses.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skillloot-feed-check
+  cancel-in-progress: false
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Trigger Course Scraper
-        run: |
-          echo "Starting Scraper..."
-          response=$(curl -s -f -w "\n%{http_code}" -X POST \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_KEY }}" \
-            -H "Content-Type: application/json" \
-            https://edzquzoglijjxlslbyll.supabase.co/functions/v1/scrape-coursesity)
-          
-          http_code=$(echo "$response" | tail -n1)
-          body=$(echo "$response" | head -n-1)
-          
-          echo "Scraper Status: $http_code"
-          echo "Scraper Result: $body"
-
-      - name: Resolve Course Details
-        run: |
-          echo "Starting Resolver..."
-          sleep 5  # Wait for scraper to finish inserting
-          response=$(curl -s -f -w "\n%{http_code}" -X POST \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_KEY }}" \
-            -H "Content-Type: application/json" \
-            https://edzquzoglijjxlslbyll.supabase.co/functions/v1/resolve-details)
-          
-          http_code=$(echo "$response" | tail -n1)
-          body=$(echo "$response" | head -n-1)
-          
-          echo "Resolver Status: $http_code"
-          echo "Resolver Result: $body"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify and recover stale imports
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/check-feed.mjs --repair

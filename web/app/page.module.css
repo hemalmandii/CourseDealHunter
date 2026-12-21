@@ -273,44 +273,129 @@
 
 .appCtaVisual {
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.phoneGlow {
+  background:radial-gradient(circle,var(--color-primary) 0%,transparent 70%);
+  opacity:.15;
+  pointer-events:none;
+  filter:blur(40px);
+  border-radius:50%;
+  width:240px;
+  height:240px;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
 }
 
 .phoneMockup {
-  width: 200px;
-  height: 380px;
-  background: var(--color-text);
-  border-radius: 28px;
-  padding: 12px;
-  box-shadow: var(--shadow-brutal-hover);
-  border: 2px solid var(--color-border);
+  background:var(--color-text);
+  width:220px;
+  height:440px;
+  box-shadow:var(--shadow-brutal-hover);
+  border:2px solid var(--color-border);
+  border-radius:32px;
+  padding:10px;
+  position:relative;
+  overflow:hidden;
+}
+
+.phoneNotch {
+  background:var(--color-text);
+  z-index:3;
+  border-radius:0 0 14px 14px;
+  width:80px;
+  height:22px;
+  position:absolute;
+  top:10px;
+  left:50%;
+  transform:translate(-50%);
 }
 
 .phoneScreen {
-  width: 100%;
-  height: 100%;
-  background: var(--color-bg);
-  border-radius: 16px;
-  padding: 20px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  background:var(--color-bg);
+  border-radius:22px;
+  width:100%;
+  height:100%;
+  position:relative;
+  overflow:hidden;
 }
 
-.phoneBar {
-  height: 8px;
-  background: var(--color-primary);
-  border-radius: 4px;
-  opacity: 0.6;
+.phoneCarousel {
+  will-change:transform;
+  width:100%;
+  height:100%;
+  transition:transform .5s cubic-bezier(.4,0,.2,1);
+  display:flex;
 }
 
-.phoneCard {
-  flex: 1;
-  background: white;
-  border: 1.5px solid #ddd;
-  border-radius: 10px;
+.phoneSlide {
+  object-fit:cover;
+  pointer-events:none;
+  -webkit-user-select:none;
+  user-select:none;
+  flex-shrink:0;
+  width:100%;
+  height:100%;
+}
+
+.phoneDots {
+  gap:8px;
+  margin-top:16px;
+  display:flex;
+}
+
+.phoneDot {
+  border:2px solid var(--color-border);
+  cursor:pointer;
+  background:0 0;
+  border-radius:50%;
+  width:10px;
+  height:10px;
+  padding:0;
+  transition:all .3s;
+}
+
+.phoneDot:hover {
+  background:var(--color-text-secondary);
+}
+
+.phoneDotActive {
+  background:var(--color-primary);
+  border-color:var(--color-primary);
+  transform:scale(1.2);
+}
+
+.phoneLabels {
+  gap:16px;
+  margin-top:10px;
+  display:flex;
+}
+
+.phoneLabel {
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--color-text-secondary);
+  opacity:.5;
+  cursor:default;
+  font-size:12px;
+  font-weight:700;
+  transition:all .3s;
+}
+
+.phoneLabelActive {
+  opacity:1;
+  color:var(--color-primary);
 }
 
 @media (max-width: 768px) {
+  .phoneMockup { width: 180px; height: 360px; }
+
   .hero {
     padding: 48px 20px;
   }

@@ -1,13 +1,5 @@
-import Constants from 'expo-constants';
-import { supabase } from '../utils/supabase'; // Ensure this path is correct based on your project structure
+import { supabase } from '../utils/supabase';
 
-console.log('DEBUG: Loaded supabase module:', supabase);
-if (!supabase) console.error('CRITICAL: Supabase client is UNDEFINED');
-if (supabase && !supabase.rpc) console.error('CRITICAL: Supabase RPC method missing');
-
-// For local dev with Supabase Edge Functions, it's usually http://localhost:54321/functions/v1
-// But on real device/emulator, localhost is different. 
-// User should replace this.
 export const API_BASE_URL = 'https://edzquzoglijjxlslbyll.supabase.co/functions/v1';
 export const REST_BASE_URL = 'https://edzquzoglijjxlslbyll.supabase.co/rest/v1';
 export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkenF1em9nbGlqanhsc2xieWxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg5MDgxMDQsImV4cCI6MjA4NDQ4NDEwNH0.ACuQ0C_KSpB7tACF4gsBzE7a6M6RoE6Dw2I823qdZ-s';
@@ -20,19 +12,14 @@ const headers = {
 
 // Migrated to SQL RPC for reliability
 export async function fetchDeals(offset = 0, limit = 10, deviceId?: string) {
-    try {
-        const { data, error } = await supabase.rpc('get_home_feed', {
-            p_limit: limit,
-            p_offset: offset,
-            p_device_id: deviceId
-        });
+    const { data, error } = await supabase.rpc('get_home_feed', {
+        p_limit: limit,
+        p_offset: offset,
+        p_device_id: deviceId
+    });
 
-        if (error) throw error;
-        return data || [];
-    } catch (e) {
-        console.error('Fetch Deals RPC Error:', e);
-        return [];
-    }
+    if (error) throw error;
+    return data || [];
 }
 
 export async function fetchDeal(id: string, deviceId?: string) {
@@ -72,22 +59,17 @@ export async function submitVote(dealId: string, deviceId: string, vote: 'free' 
 }
 
 export async function searchDeals(query: string) {
-    try {
-        const response = await fetch(`${REST_BASE_URL}/rpc/search_deals`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ query }),
-        });
-        if (!response.ok) {
-            const text = await response.text();
-            console.error('Search failed status:', response.status, text);
-            throw new Error('Search failed: ' + response.status);
-        }
-        return await response.json();
-    } catch (e) {
-        console.error('Search Error:', e);
-        return [];
+    const response = await fetch(`${REST_BASE_URL}/rpc/search_deals`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ query }),
+    });
+    if (!response.ok) {
+        const text = await response.text();
+        console.error('Search failed status:', response.status, text);
+        throw new Error('Search failed: ' + response.status);
     }
+    return await response.json();
 }
 
 export async function toggleSaveDeal(dealId: string, deviceId: string) {
